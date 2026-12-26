@@ -1,0 +1,487 @@
+/* ============================================================
+   传薪 · 设计令牌（唯一色彩/字体/间距/动效来源）
+   规范：docs/前端风格规范.md §2
+   禁止：组件内写裸 hex、!important、渐变文字、火系特效
+   ============================================================ */
+
+:root {
+  /* ---------- 纸感骨架（浅色为默认）：米白纸张 + 暖墨色 ---------- */
+  --cx-page: #f3efe6;
+  --cx-surface: #fffdf8;
+  --cx-surface-2: #f9f5ec;
+  --cx-surface-3: #ebe5d9;
+  --cx-ink: #1b211c;
+  --cx-ink-2: #414a42;
+  --cx-ink-3: #5c665d;
+  --cx-line: rgba(27, 33, 28, 0.09);
+  --cx-line-2: rgba(27, 33, 28, 0.16);
+  --cx-line-3: rgba(27, 33, 28, 0.28);
+
+  /* ---------- 主强调色：森林绿（语雀式书卷气，替代原先的亮蓝） ---------- */
+  --cx-accent: #16795a;
+  --cx-accent-2: #1d8a67;
+  --cx-accent-soft: rgba(22, 121, 90, 0.1);
+  --cx-accent-ink: #ffffff;
+  --cx-accent-hover: #0f6a4d;
+  --cx-accent-pressed: #0b5740;
+
+  /* ---------- 辅助点缀：暖琥珀（仅小面积：热门角标、当前目录标记、提示点） ---------- */
+  --cx-amber: #b07428;
+  --cx-amber-2: #c58a3b;
+  --cx-amber-soft: rgba(176, 116, 40, 0.12);
+  --cx-amber-line: rgba(176, 116, 40, 0.3);
+
+  /* ---------- 语义色 ---------- */
+  --cx-mint: #1a8b5f;
+  --cx-warn: #9a6b00;
+  --cx-danger: #c0392b;
+  /* 语义色的面/线/字三件套：成功与危险的小面积底色、描边、文字 */
+  --cx-mint-ink: #1a8b5f;
+  --cx-mint-bg: rgba(26, 139, 95, 0.09);
+  --cx-mint-line: rgba(26, 139, 95, 0.24);
+  --cx-danger-ink: #c0392b;
+  --cx-danger-bg: rgba(192, 57, 43, 0.08);
+  --cx-danger-line: rgba(192, 57, 43, 0.22);
+  --cx-info: #16795a;
+
+  /* ---------- 资料类型：固定识别色（全站的类型色唯一来源） ----------
+     规则：① 每种类型一个固定色，永不因场景改变
+           ② 卡片底 = 同色的低饱和 tint（--cx-tint-*）
+           ③ 图标 / 标签 / 分类标识 = 这个固定色本身
+           ④ 选中、hover、当前态 = 统一强调色 --cx-accent（森林绿），不跟随类型色 */
+  --cx-h-note: #4f6fd0; /* 1 笔记 */
+  --cx-h-exam: #b3555f; /* 2 真题 */
+  --cx-h-slide: #2f8a7a; /* 3 课件 */
+  --cx-h-exp: #a6792c; /* 4 经验 */
+  --cx-h-other: #7c8078; /* 5 其他 */
+  /* 实色类型底上的前景（图标）：浅底配白，深底的类型色本身是粉彩，改用深墨 */
+  --cx-on-solid: #ffffff;
+
+  /* ---------- tint 面（把左右死区变成有色区域） ----------
+     饱和度比第一批高一档：在纯白上 8–12% 的 tint 会被读成“发灰的白”，分不出粉/绿/黄/紫 */
+  --cx-tint-note: #dde8fb;
+  --cx-tint-exam: #fbe0e2;
+  --cx-tint-slide: #d8efe5;
+  --cx-tint-exp: #f4e8cf;
+  --cx-tint-other: #e9e9ee;
+  --cx-tint-cool: #e4e4f3;
+  --cx-tint-warm: #ece4d8;
+  --cx-tint-ink: #1d1d1f;
+  --cx-tint-ink-2: #4a4a4f;
+  /* tint 同色系描边：bento 小卡用它代替统一灰框 */
+  --cx-hue-note: rgba(79, 111, 208, 0.2);
+  --cx-hue-exam: rgba(179, 85, 95, 0.2);
+  --cx-hue-slide: rgba(47, 138, 122, 0.2);
+  --cx-hue-exp: rgba(166, 121, 44, 0.2);
+  --cx-hue-other: rgba(124, 128, 120, 0.2);
+  --cx-hue-cool: rgba(70, 110, 95, 0.18);
+  --cx-hue-warm: rgba(160, 120, 70, 0.18);
+
+  /* 贡献方格图的四级明度（由浅到深，单色系：森林绿） */
+  --cx-cell-0: #e9e4d8;
+  --cx-cell-1: #cfe3d6;
+  --cx-cell-2: #8dc5a8;
+  --cx-cell-3: #16795a;
+
+  /* ---------- 左右死区尺寸 ---------- */
+  --cx-gutter: 72px;
+  --cx-rail-w: 1px;
+
+  /* ---------- 主视觉渐变（只在画框内，低对比） ---------- */
+  --cx-vis-1: linear-gradient(160deg, #e8efe8 0%, #f3efe6 55%, #eae5d9 100%);
+  --cx-vis-2: linear-gradient(150deg, #1a2420 0%, #24322b 50%, #121915 100%);
+  --cx-vis-3: linear-gradient(155deg, #edf0e8 0%, #f8f5ee 60%, #e6e3d8 100%);
+
+  /* ---------- 材质 ---------- */
+  --cx-glass: rgba(255, 253, 248, 0.78);
+  --cx-glass-blur: saturate(160%) blur(20px);
+  --cx-shadow:
+    0 1px 2px rgba(45, 35, 15, 0.05), 0 8px 24px rgba(45, 35, 15, 0.08);
+  --cx-shadow-lg:
+    0 2px 4px rgba(45, 35, 15, 0.06), 0 24px 60px rgba(45, 35, 15, 0.14);
+  /* 资料卡静态纸片阴影：浅色下轻托起，深色下靠描边分层 */
+  --cx-card-shadow:
+    0 1px 2px rgba(45, 35, 15, 0.04), 0 10px 24px -14px rgba(45, 35, 15, 0.14);
+
+  /* ---------- 环境背景（非首页的固定底层：极光柔光 + 方格纸 + 呼吸亮格 + 扫光） ----------
+     参考 GitHub 上的 Aurora Grid / Magic UI Animated Grid Pattern，纯 CSS 实现 */
+  --cx-ambient-grid: rgba(27, 33, 28, 0.06);
+  --cx-ambient-cell: rgba(22, 121, 90, 0.15);
+  --cx-ambient-cell-2: rgba(176, 116, 40, 0.14);
+  --cx-ambient-glow-a: rgba(22, 121, 90, 0.2);
+  --cx-ambient-glow-b: rgba(176, 116, 40, 0.15);
+  --cx-ambient-glow-c: rgba(47, 138, 122, 0.12);
+  --cx-ambient-scan: rgba(22, 121, 90, 0.1);
+
+  /* ---------- 纸纹掠光（CxPaperBackdrop.vue：全站固定底层，首页与非首页共用） ----------
+     纸纹画布同时画「暖白纤维高光」和「深色纸齿暗粒」：浅色纸面上显暗粒，深色底上显纤维。
+     掠光 = 缓慢斜掠的柔光带 + 跟随指针的光池；深色值另存，由深色主题与 .cx-home 引用 */
+  --cx-paper-grain-hi: 255, 249, 238;
+  --cx-paper-grain-lo: 34, 27, 18;
+  --cx-paper-sweep-soft: rgba(255, 236, 204, 0.2);
+  --cx-paper-sweep-mid: rgba(255, 240, 212, 0.44);
+  --cx-paper-sweep-cool: rgba(176, 203, 218, 0.12);
+  --cx-paper-lamp-core: rgba(255, 242, 218, 0.3);
+  --cx-paper-lamp-mid: rgba(255, 236, 204, 0.12);
+  --cx-paper-sweep-soft-dark: rgba(214, 226, 242, 0.05);
+  --cx-paper-sweep-mid-dark: rgba(224, 234, 248, 0.11);
+  --cx-paper-sweep-cool-dark: rgba(150, 178, 216, 0.045);
+  --cx-paper-lamp-core-dark: rgba(255, 232, 198, 0.13);
+  --cx-paper-lamp-mid-dark: rgba(255, 232, 198, 0.055);
+
+  /* ---------- 登录 / 注册页：左侧舞台与「书堆上的猫」插画 ----------
+     明暗两套值分别写在 :root 与 :root[data-theme="dark"] 里 */
+  --cx-auth-stage-a: #e3eee6;
+  --cx-auth-stage-b: #f8f1e3;
+  --cx-auth-stage-dot: rgba(27, 33, 28, 0.1);
+  --cx-auth-halo: #d6e7db;
+  --cx-auth-halo-ring: rgba(22, 121, 90, 0.22);
+  --cx-auth-ground: rgba(31, 42, 36, 0.12);
+  --cx-auth-cat-top: #f2ab60;
+  --cx-auth-cat-bottom: #e08d41;
+  --cx-auth-cat-deep: #c9752f;
+  --cx-auth-cat-cream: #fff4e0;
+  --cx-auth-cat-ear: #f4a591;
+  --cx-auth-cat-nose: #d6786a;
+  --cx-auth-cat-eye: #fffdf4;
+  --cx-auth-cat-pupil: #1d2b24;
+  --cx-auth-cat-iris: #3f8a68;
+  --cx-auth-cat-ink: #3b2a1e;
+  --cx-auth-cat-whisker: rgba(150, 92, 48, 0.5);
+  --cx-auth-cat-blush: rgba(240, 131, 106, 0.45);
+  --cx-auth-card-paper: #fffdf8;
+  --cx-auth-card-line: rgba(27, 33, 28, 0.16);
+  --cx-auth-card-ink: #1b211c;
+  --cx-auth-book-amber: #dba560;
+  --cx-auth-book-amber-2: #c48c45;
+  --cx-auth-book-cream: #f6eddc;
+  --cx-auth-book-cream-2: #e6dac4;
+  --cx-auth-book-deep: #274238;
+  --cx-auth-book-deep-2: #1b332a;
+  --cx-auth-pages: #fffaf0;
+  --cx-auth-ribbon: #b3555f;
+
+  /* ---------- 字体 ---------- */
+  --cx-font:
+    -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text",
+    "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+  --cx-font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  /* 自托管字体（public/fonts/，@font-face 声明见 fonts.css，按 unicode-range 分片按需加载）：
+     - 首页正文 + 首页页头/页脚：思源黑体 Noto Sans SC
+     - 首页标题 + 全站 h1 / 资料库标题与资料卡标题：思源宋体 Noto Serif SC
+     非首页正文仍使用系统字体栈，不请求 Noto Sans SC。 */
+  --cx-font-home:
+    "Noto Sans SC", "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei",
+    system-ui, sans-serif;
+  --cx-font-serif:
+    "Noto Serif SC", "Songti SC", "STSong", "SimSun", "Times New Roman", serif;
+
+  /* ---------- 首页「夜航」画布 ----------
+     五张参考稿清一色深色。首页恒定使用这套深色令牌（不跟随主题开关），
+     其余页面与深浅主题逻辑保持不变。组件里禁止再写裸 hex。 */
+  --cx-night-0: #050506; /* 最深画布：hero / 故事 / 上传 */
+  --cx-night-1: #0a0a0c; /* 分区底 */
+  --cx-night-2: #111113; /* 卡片底 */
+  --cx-night-3: #17181b; /* 抬升面 / hover */
+  --cx-night-4: #202227;
+  --cx-night-5: #2b2d33;
+  --cx-night-ink: #f7f7f8;
+  --cx-night-ink-2: rgba(247, 247, 248, 0.68);
+  --cx-night-ink-3: rgba(247, 247, 248, 0.46);
+  --cx-night-ink-4: rgba(247, 247, 248, 0.26);
+  --cx-night-line: rgba(255, 255, 255, 0.08);
+  --cx-night-line-2: rgba(255, 255, 255, 0.14);
+  --cx-night-line-3: rgba(255, 255, 255, 0.24);
+  --cx-night-glass: rgba(9, 9, 11, 0.72);
+  --cx-night-card: rgba(20, 21, 24, 0.88);
+  --cx-night-card-hover: rgba(28, 29, 33, 0.94);
+  --cx-night-shadow: 0 24px 80px -28px rgba(0, 0, 0, 0.9);
+  --cx-night-photo-scrim: linear-gradient(
+    180deg,
+    rgba(5, 5, 6, 0) 32%,
+    rgba(5, 5, 6, 0.9) 100%
+  );
+  --cx-night-glow: radial-gradient(
+    60% 55% at 50% 0%,
+    rgba(139, 123, 247, 0.14) 0%,
+    rgba(5, 5, 6, 0) 70%
+  );
+
+  /* 首页的「时刻色」：各自只在一个参照分区里担任主角，不替代全站统一蓝 */
+  --cx-home-violet: #8b7bf7; /* 首屏星光 / 上传按钮 */
+  --cx-home-violet-2: #a394ff;
+  --cx-home-violet-soft: rgba(139, 123, 247, 0.16);
+  --cx-home-violet-line: rgba(139, 123, 247, 0.34);
+  --cx-home-blue: #3b9cff;
+  --cx-home-blue-soft: rgba(59, 156, 255, 0.15);
+  --cx-home-lime: #9bd64e; /* 社区横幅 CTA（参考稿 1 的绿色按钮） */
+  --cx-home-lime-2: #aae35d;
+  --cx-home-lime-ink: #0e1a04;
+  --cx-home-lime-soft: rgba(155, 214, 78, 0.14);
+  --cx-home-teal: #2fb79a;
+  --cx-home-teal-soft: rgba(47, 183, 154, 0.15);
+  --cx-home-orange: #e8964a;
+  --cx-home-orange-soft: rgba(232, 150, 74, 0.15);
+  --cx-home-pink: #e87a91;
+  --cx-home-yellow: #e6c15a;
+  --cx-home-pale-blue: #d9d5c8; /* 编辑感大标题的暖纸灰 */
+  --cx-home-pale-blue-soft: rgba(217, 213, 200, 0.12);
+  --cx-home-paper: #f4f1ea; /* 参考稿 4 的白边相纸 */
+  --cx-home-paper-ink: #1d1d1f;
+
+  /* 首页「跟着鼠标走」的交互光（v-magnet / v-spotlight / 相纸倾斜，见 src/directives/cursorFx.ts）：
+     照片反光 + 面板边框上跟着指针的亮段，都落在深色画布上 */
+  --cx-home-glare: rgba(255, 255, 255, 0.34);
+  --cx-home-spot-edge: rgba(224, 236, 252, 0.9);
+  --cx-home-spot-fill: rgba(143, 185, 223, 0.13);
+
+  /* 资料中心（社区仪表盘）面板 */
+  --cx-hub-frame: #0d1016;
+  --cx-hub-panel: #12161e;
+  --cx-hub-panel-2: #171c26;
+  --cx-hub-panel-3: #1c222d;
+  --cx-hub-banner: linear-gradient(
+    135deg,
+    #1b2430 0%,
+    #151c27 55%,
+    #10151e 100%
+  );
+  --cx-hub-line: rgba(255, 255, 255, 0.07);
+  --cx-hub-line-2: rgba(255, 255, 255, 0.12);
+
+  /* 上传面板（参考稿 5） */
+  --cx-up-modal: #11131c;
+  --cx-up-modal-2: #171a26;
+  --cx-up-line: rgba(255, 255, 255, 0.12);
+  --cx-up-line-2: rgba(255, 255, 255, 0.2);
+  --cx-up-well: rgba(8, 9, 14, 0.55);
+  --cx-up-violet: #7c6cf6;
+  --cx-up-violet-2: #8e80ff;
+  --cx-up-violet-ink: #ffffff;
+  --cx-up-beam-a: rgba(64, 54, 230, 0.58);
+  --cx-up-beam-b: rgba(34, 99, 255, 0.42);
+  --cx-up-beam-c: rgba(125, 58, 242, 0.32);
+  --cx-up-beam-core: rgba(143, 147, 255, 0.22);
+
+  /* 深色区（暗色主题 / 首页夜航画布）共用的强调色、语义色、类型色。
+     浅色主题那组类型色在近黑底上偏暗，深色主题与首页统一换这一组粉彩值，
+     规则本身不变：实色只给图标/标签，tint 只给卡底，选中态仍用 --cx-accent。 */
+  --cx-dark-accent: #5cbf93;
+  --cx-dark-accent-2: #74cda6;
+  --cx-dark-accent-soft: rgba(92, 191, 147, 0.16);
+  --cx-dark-accent-ink: #07130d;
+  --cx-dark-accent-hover: #74cda6;
+  --cx-dark-accent-pressed: #8fd9b8;
+  --cx-dark-amber: #d9a45c;
+  --cx-dark-amber-2: #e4b673;
+  --cx-dark-amber-soft: rgba(217, 164, 92, 0.16);
+  --cx-dark-amber-line: rgba(217, 164, 92, 0.34);
+  --cx-dark-mint: #4fd58a;
+  --cx-dark-warn: #e5b34d;
+  --cx-dark-danger: #ff6b6b;
+  --cx-dark-mint-ink: #4fd58a;
+  --cx-dark-mint-bg: rgba(79, 213, 138, 0.14);
+  --cx-dark-mint-line: rgba(79, 213, 138, 0.3);
+  --cx-dark-danger-ink: #ff6b6b;
+  --cx-dark-danger-bg: rgba(255, 107, 107, 0.13);
+  --cx-dark-danger-line: rgba(255, 107, 107, 0.3);
+  --cx-dark-on-solid: #1d1d1f;
+  --cx-dark-h-note: #8fa6f0;
+  --cx-dark-h-exam: #e29aa6;
+  --cx-dark-h-slide: #7ed3b6;
+  --cx-dark-h-exp: #d6be7e;
+  --cx-dark-h-other: #a8a8b3;
+  --cx-dark-tint-note: #16233a;
+  --cx-dark-tint-exam: #2e1e22;
+  --cx-dark-tint-slide: #16281f;
+  --cx-dark-tint-exp: #2d2515;
+  --cx-dark-tint-other: #24242a;
+  --cx-dark-tint-cool: #1f1e2b;
+  --cx-dark-tint-warm: #27221b;
+  --cx-dark-tint-ink: #f7f7f8;
+  --cx-dark-tint-ink-2: rgba(247, 247, 248, 0.68);
+  --cx-dark-hue-note: rgba(143, 166, 240, 0.26);
+  --cx-dark-hue-exam: rgba(226, 154, 166, 0.26);
+  --cx-dark-hue-slide: rgba(126, 211, 182, 0.26);
+  --cx-dark-hue-exp: rgba(214, 190, 126, 0.26);
+  --cx-dark-hue-other: rgba(168, 168, 179, 0.24);
+
+  --cx-fs-hero: clamp(48px, 7.4vw, 104px);
+  --cx-fs-sec: clamp(34px, 4.4vw, 64px);
+  --cx-fs-h2: clamp(28px, 3.2vw, 42px);
+  --cx-fs-h3: clamp(22px, 2.4vw, 30px);
+  --cx-fs-lead: clamp(19px, 1.9vw, 24px);
+  --cx-fs-body: 17px;
+  --cx-fs-small: 14.5px;
+  --cx-fs-micro: 12.5px;
+
+  --cx-lh-tight: 1.02;
+  --cx-lh-snug: 1.12;
+  --cx-lh-title: 1.08;
+  --cx-lh-body: 1.6;
+  --cx-ls-hero: -0.035em;
+  --cx-ls-body: -0.015em;
+  --cx-fw-hero: 700;
+  --cx-fw-body: 400;
+  --cx-fw-strong: 600;
+  /* 大数字专用细字重：参考稿的诀窍 —— 标题用粗体、数字用细体，
+     两者对比才能让数字显得轻盈现代（粗体大数字会荷屏）。 */
+
+  /* ---------- 间距 ---------- */
+  --cx-s-1: 4px;
+  --cx-s-2: 8px;
+  --cx-s-3: 12px;
+  --cx-s-4: 16px;
+  --cx-s-5: 24px;
+  --cx-s-6: 32px;
+  --cx-s-7: 48px;
+  --cx-s-8: 64px;
+  --cx-s-9: 96px;
+  --cx-s-10: 128px;
+  --cx-s-12: 160px;
+
+  /* ---------- 圆角 / 阴影 / 层级 ---------- */
+  --cx-r-sm: 10px;
+  --cx-r-md: 14px;
+  --cx-r-lg: 18px;
+  --cx-r-xl: 24px;
+  --cx-r-2xl: 32px;
+  --cx-r-3xl: 44px;
+  --cx-r-full: 999px;
+
+  --cx-e-1: 0 1px 0 var(--cx-line);
+  --cx-e-2: 0 8px 24px -8px var(--cx-shadow);
+  --cx-e-3: 0 30px 80px -20px var(--cx-shadow-lg);
+
+  --cx-z-sticky: 10;
+  --cx-z-rail: 8;
+  --cx-z-drawer: 20;
+  --cx-z-modal: 30;
+  --cx-z-toast: 40;
+  --cx-z-cursor: 50;
+
+  /* ---------- 动效曲线与时长 ---------- */
+  --cx-ease: cubic-bezier(0.28, 0.11, 0.32, 1);
+  --cx-spring: cubic-bezier(0.32, 0.72, 0, 1);
+  --cx-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --cx-ease-spring: cubic-bezier(0.34, 1.24, 0.36, 1);
+  --cx-in: cubic-bezier(0.4, 0, 1, 1);
+  --cx-out: cubic-bezier(0, 0, 0.2, 1);
+  --cx-ambient: cubic-bezier(0.45, 0.05, 0.55, 0.95);
+
+  --cx-d-micro: 150ms;
+  --cx-d-fast: 250ms;
+  --cx-d-base: 400ms;
+  --cx-d-slow: 700ms;
+  --cx-d-enter: 900ms;
+  --cx-d-settle: 600ms;
+  --cx-d-spec: 1400ms;
+  --cx-stagger: 80ms;
+}
+
+:root[data-theme="dark"] {
+  --cx-page: #0e120f;
+  --cx-surface: #161b17;
+  --cx-surface-2: #1c221d;
+  --cx-surface-3: #252d27;
+  --cx-ink: #f0f3ee;
+  --cx-ink-2: rgba(240, 243, 238, 0.78);
+  --cx-ink-3: rgba(240, 243, 238, 0.58);
+  --cx-line: rgba(233, 242, 234, 0.1);
+  --cx-line-2: rgba(233, 242, 234, 0.18);
+  --cx-line-3: rgba(233, 242, 234, 0.28);
+  --cx-accent: var(--cx-dark-accent);
+  --cx-accent-2: var(--cx-dark-accent-2);
+  --cx-accent-soft: var(--cx-dark-accent-soft);
+  --cx-accent-ink: var(--cx-dark-accent-ink);
+  --cx-accent-hover: var(--cx-dark-accent-hover);
+  --cx-accent-pressed: var(--cx-dark-accent-pressed);
+  --cx-amber: var(--cx-dark-amber);
+  --cx-amber-2: var(--cx-dark-amber-2);
+  --cx-amber-soft: var(--cx-dark-amber-soft);
+  --cx-amber-line: var(--cx-dark-amber-line);
+  --cx-mint: var(--cx-dark-mint);
+  --cx-warn: var(--cx-dark-warn);
+  --cx-danger: var(--cx-dark-danger);
+  --cx-mint-ink: var(--cx-dark-mint-ink);
+  --cx-mint-bg: var(--cx-dark-mint-bg);
+  --cx-mint-line: var(--cx-dark-mint-line);
+  --cx-danger-ink: var(--cx-dark-danger-ink);
+  --cx-danger-bg: var(--cx-dark-danger-bg);
+  --cx-danger-line: var(--cx-dark-danger-line);
+  --cx-info: var(--cx-dark-accent);
+  --cx-h-note: var(--cx-dark-h-note);
+  --cx-h-exam: var(--cx-dark-h-exam);
+  --cx-h-slide: var(--cx-dark-h-slide);
+  --cx-h-exp: var(--cx-dark-h-exp);
+  --cx-h-other: var(--cx-dark-h-other);
+  --cx-on-solid: var(--cx-dark-on-solid);
+  --cx-tint-note: var(--cx-dark-tint-note);
+  --cx-tint-exam: var(--cx-dark-tint-exam);
+  --cx-tint-slide: var(--cx-dark-tint-slide);
+  --cx-tint-exp: var(--cx-dark-tint-exp);
+  --cx-tint-other: var(--cx-dark-tint-other);
+  --cx-tint-cool: var(--cx-dark-tint-cool);
+  --cx-tint-warm: var(--cx-dark-tint-warm);
+  --cx-tint-ink: var(--cx-dark-tint-ink);
+  --cx-tint-ink-2: var(--cx-dark-tint-ink-2);
+  --cx-hue-note: var(--cx-dark-hue-note);
+  --cx-hue-exam: var(--cx-dark-hue-exam);
+  --cx-hue-slide: var(--cx-dark-hue-slide);
+  --cx-hue-exp: var(--cx-dark-hue-exp);
+  --cx-hue-other: var(--cx-dark-hue-other);
+  --cx-hue-cool: rgba(150, 190, 170, 0.22);
+  --cx-hue-warm: rgba(200, 175, 140, 0.22);
+  --cx-cell-0: #1c221d;
+  --cx-cell-1: #1e3a2c;
+  --cx-cell-2: #2f6b50;
+  --cx-cell-3: #5cbf93;
+  --cx-vis-1: linear-gradient(160deg, #101712 0%, #161b17 55%, #0b100c 100%);
+  --cx-vis-2: linear-gradient(150deg, #090e0b 0%, #14201a 50%, #060a08 100%);
+  --cx-vis-3: linear-gradient(155deg, #121914 0%, #161b17 60%, #0d130f 100%);
+  --cx-glass: rgba(14, 18, 15, 0.78);
+  --cx-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.5);
+  --cx-shadow-lg: 0 2px 4px rgba(0, 0, 0, 0.5), 0 24px 60px rgba(0, 0, 0, 0.7);
+  --cx-card-shadow: 0 1px 0 rgba(0, 0, 0, 0.25);
+  --cx-ambient-grid: rgba(233, 242, 234, 0.075);
+  --cx-ambient-cell: rgba(92, 191, 147, 0.2);
+  --cx-ambient-cell-2: rgba(217, 164, 92, 0.16);
+  --cx-ambient-glow-a: rgba(92, 191, 147, 0.2);
+  --cx-ambient-glow-b: rgba(217, 164, 92, 0.12);
+  --cx-ambient-glow-c: rgba(52, 120, 92, 0.2);
+  --cx-ambient-scan: rgba(92, 191, 147, 0.09);
+  --cx-paper-sweep-soft: var(--cx-paper-sweep-soft-dark);
+  --cx-paper-sweep-mid: var(--cx-paper-sweep-mid-dark);
+  --cx-paper-sweep-cool: var(--cx-paper-sweep-cool-dark);
+  --cx-paper-lamp-core: var(--cx-paper-lamp-core-dark);
+  --cx-paper-lamp-mid: var(--cx-paper-lamp-mid-dark);
+  --cx-auth-stage-a: #16231d;
+  --cx-auth-stage-b: #1e1a13;
+  --cx-auth-stage-dot: rgba(240, 243, 238, 0.07);
+  --cx-auth-halo: #203428;
+  --cx-auth-halo-ring: rgba(92, 191, 147, 0.26);
+  --cx-auth-ground: rgba(0, 0, 0, 0.42);
+  --cx-auth-cat-top: #f0a65c;
+  --cx-auth-cat-bottom: #d9853f;
+  --cx-auth-cat-deep: #b86a2e;
+  --cx-auth-cat-cream: #fbeed8;
+  --cx-auth-cat-ear: #e8967f;
+  --cx-auth-cat-nose: #cf6f62;
+  --cx-auth-cat-eye: #fffdf4;
+  --cx-auth-cat-pupil: #182620;
+  --cx-auth-cat-iris: #4f9c7a;
+  --cx-auth-cat-ink: #33241a;
+  --cx-auth-cat-whisker: rgba(255, 243, 224, 0.9);
+  --cx-auth-cat-blush: rgba(236, 122, 98, 0.42);
+  --cx-auth-card-paper: #232c25;
+  --cx-auth-card-line: rgba(240, 243, 238, 0.16);
+  --cx-auth-card-ink: #f0f3ee;
+  --cx-auth-book-amber: #b8833f;
+  --cx-auth-book-amber-2: #a3712f;
+  --cx-auth-book-cream: #d8cebb;
+  --cx-auth-book-cream-2: #c4b8a3;
+  --cx-auth-book-deep: #1f3b30;
+  --cx-auth-book-deep-2: #162c23;
+  --cx-auth-pages: #e9e0ce;
+  --cx-auth-ribbon: #d07a84;
+}

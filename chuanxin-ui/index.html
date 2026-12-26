@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f4f8f6" />
+    <script>
+      /* 首屏防闪烁：CSS 生效前先把 data-theme 写进 <html> */
+      (function () {
+        try {
+          var m = localStorage.getItem('theme');
+          if (m !== 'light' && m !== 'dark') m = 'system';
+          var dark = m === 'dark' ||
+            (m === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+          var el = document.documentElement;
+          el.dataset.theme = dark ? 'dark' : 'light';
+          el.style.colorScheme = dark ? 'dark' : 'light';
+          if (dark) {
+            var t = document.querySelector('meta[name="theme-color"]');
+            if (t) t.setAttribute('content', '#16120f');
+          }
+        } catch (e) {
+          document.documentElement.dataset.theme = 'light';
+        }
+      })();
+    </script>
+    <title>传薪 · 学长学姐资料库</title>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

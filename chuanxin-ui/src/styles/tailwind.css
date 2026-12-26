@@ -1,0 +1,34 @@
+/* Tailwind v4 接入层：只借布局原子，颜色统一走 style.css 的设计变量。 */
+@layer theme, base, components, utilities;
+
+/* 不引入 preflight：style.css 已有自己的 reset */
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+
+/* 暗色开关绑到 html[data-theme=dark] */
+@custom-variant dark (&:where(html[data-theme=dark], html[data-theme=dark] *));
+
+/* 清空默认色板，避免模板里写出与设计系统冲突的颜色 */
+@theme {
+  --color-*: initial;
+  --color-white: #fff;
+  --color-black: #000;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+}
+
+/* 唯一允许的颜色原子，全部指向设计变量 */
+@theme inline {
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-text: var(--text);
+  --color-text-soft: var(--text-soft);
+  --color-primary: var(--primary);
+  --color-accent: var(--accent);
+  --color-surface: var(--surface);
+  --color-card: var(--card);
+  --color-line: var(--line);
+  --color-page: var(--bg);
+  --radius-card: var(--radius);
+  --radius-panel: var(--radius-lg);
+}

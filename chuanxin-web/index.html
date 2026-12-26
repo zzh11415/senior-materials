@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#F5F5F7" />
+    <meta name="description" content="传薪 · 学长资料传承库：上一届的笔记，这一届的底气。" />
+    <title>传薪 · 学长资料传承库</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <!-- 主题预置：避免闪白。未手动选过就跟随系统偏好（与 useTheme 的回退一致） -->
+    <script>
+      ;(function () {
+        try {
+          var s = localStorage.getItem('cx-theme')
+          var t =
+            s === 'dark' || s === 'light'
+              ? s
+              : window.matchMedia('(prefers-color-scheme: dark)').matches
+                ? 'dark'
+                : 'light'
+          document.documentElement.setAttribute('data-theme', t)
+          document.documentElement.style.colorScheme = t
+        } catch (e) {}
+      })()
+    </script>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

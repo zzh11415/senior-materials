@@ -1,0 +1,376 @@
+/* ============================================================
+   传薪 · 动效样式（相机感推镜 / 分区转场 / 环境动效）
+   性能红线：只动 transform / opacity / clip-path / filter
+   ============================================================ */
+
+/* ---------- L1 基础层：相机感推镜（全站入场统一） ---------- */
+.cx-reveal {
+  opacity: 0;
+  transform: translate3d(0, var(--cx-reveal-y, 28px), 0)
+    scale(var(--cx-reveal-s, 0.972));
+  filter: blur(var(--cx-reveal-b, 10px));
+  transition:
+    opacity var(--cx-d-enter) var(--cx-ease),
+    transform var(--cx-d-enter) var(--cx-ease),
+    filter var(--cx-d-enter) var(--cx-ease);
+  transition-delay: var(--cx-reveal-delay, 0ms);
+  will-change: opacity, transform, filter;
+}
+
+.cx-reveal.is-in {
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+
+.cx-reveal--subtle {
+  --cx-reveal-y: 12px;
+  --cx-reveal-s: 1;
+  --cx-reveal-b: 0px;
+}
+
+/* 动画结束后移除 will-change（由 CxReveal 组件负责加 .is-in 与清理） */
+.cx-reveal.is-done {
+  will-change: auto;
+}
+
+/* ---------- 遮罩式分区标题（每行上移 + 去模糊） ---------- */
+.cx-mask-line {
+  display: block;
+  overflow: hidden;
+  /* 实测：72px 字号、行高 73.11px 时内容盒高 84px，`每行底部有 1.5px 左右的汉字笔画
+     被裁掉（手 / 上 的底部竖钩、资 的贝腿）。给裁切框在下方留出 0.06em，
+     再用等量负 margin 抵消 —— 行位置、行距、动画位移全不变。 */
+  padding-bottom: 0.06em;
+  margin-bottom: -0.06em;
+}
+
+.cx-mask-line > span {
+  display: block;
+  transform: translate3d(0, 42%, 0);
+  filter: blur(6px);
+  opacity: 0;
+  transition:
+    transform var(--cx-d-slow) var(--cx-ease),
+    filter var(--cx-d-slow) var(--cx-ease),
+    opacity var(--cx-d-slow) var(--cx-ease);
+  transition-delay: calc(var(--cx-mask-i, 0) * var(--cx-stagger));
+}
+
+.is-in .cx-mask-line > span,
+.cx-mask-line.is-in > span {
+  transform: none;
+  filter: none;
+  opacity: 1;
+}
+
+/* ---------- 分区：明暗交叉 + 过渡带 ---------- */
+.cx-section {
+  position: relative;
+  padding-block: var(--cx-s-10);
+  background: var(--cx-page);
+  color: var(--cx-ink);
+  transition:
+    background-color var(--cx-d-slow) var(--cx-ease),
+    color var(--cx-d-slow) var(--cx-ease);
+}
+
+.cx-section--white {
+  background: var(--cx-surface);
+}
+
+.cx-section--gray {
+  background: var(--cx-page);
+}
+
+/* 深区：内部文字强制浅墨，独立于全局主题（苹果深色分区做法） */
+.cx-section--dark {
+  background: #1d1d1f;
+  color: #f5f5f7;
+  --cx-ink: #f5f5f7;
+  --cx-ink-2: rgba(245, 245, 247, 0.72);
+  --cx-ink-3: rgba(245, 245, 247, 0.48);
+  --cx-line: rgba(255, 255, 255, 0.1);
+  --cx-line-2: rgba(255, 255, 255, 0.18);
+  --cx-surface: #262628;
+  --cx-surface-3: #323235;
+}
+
+.cx-section--black {
+  background: #000000;
+  color: #f5f5f7;
+  --cx-ink: #f5f5f7;
+  --cx-ink-2: rgba(245, 245, 247, 0.72);
+  --cx-ink-3: rgba(245, 245, 247, 0.48);
+  --cx-line: rgba(255, 255, 255, 0.1);
+  --cx-line-2: rgba(255, 255, 255, 0.18);
+  --cx-surface: #1d1d1f;
+  --cx-surface-3: #2c2c2e;
+}
+
+.cx-section--tight {
+  padding-block: var(--cx-s-8);
+}
+
+.cx-section--loose {
+  padding-block: var(--cx-s-12);
+}
+
+/* 200px 明暗过渡带（浅→深之间的"翻页"仪式感） */
+.cx-band {
+  /* 200 → 120：过渡带只负责把浅色面引到深色面，不该吃掉首屏四分之一 */
+  height: 120px;
+  margin-block: -1px;
+  /* 兜底色必须跟着主题走：写死浅色会让暗色模式下第一段过渡变成「黑 → 白 → 暗」，
+     在首屏留下一条错位分层（用户截图指认的正是这里） */
+  background: linear-gradient(
+    180deg,
+    var(--cx-band-from, var(--cx-page)) 0%,
+    var(--cx-band-to, var(--cx-surface)) 100%
+  );
+  pointer-events: none;
+}
+
+/* ---------- 页面转场（布局级） ---------- */
+.cx-page-enter-active,
+.cx-page-leave-active {
+  transition:
+    opacity var(--cx-d-fast) var(--cx-ease),
+    transform var(--cx-d-fast) var(--cx-ease);
+}
+
+.cx-page-enter-from {
+  opacity: 0;
+  transform: translate3d(0, 10px, 0);
+}
+
+.cx-page-leave-to {
+  opacity: 0;
+  transform: translate3d(0, -6px, 0);
+}
+
+/* 幕布式转场（签名动效：双遮合拢） */
+.cx-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: var(--cx-z-modal);
+  pointer-events: none;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.cx-curtain i {
+  display: block;
+  background: var(--cx-ink);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.cx-curtain i:last-child {
+  transform-origin: right;
+}
+
+.cx-curtain.is-active i {
+  animation: cx-curtain-close var(--cx-d-slow) var(--cx-ease) forwards;
+}
+
+@keyframes cx-curtain-close {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(0.52);
+  }
+}
+
+/* ---------- 玻璃吸顶头栏 ---------- */
+.cx-glass {
+  background: var(--cx-glass);
+  -webkit-backdrop-filter: var(--cx-glass-blur);
+  backdrop-filter: var(--cx-glass-blur);
+}
+
+.cx-header {
+  position: sticky;
+  top: 0;
+  z-index: var(--cx-z-sticky);
+  transition:
+    background-color var(--cx-d-fast) var(--cx-ease),
+    border-color var(--cx-d-fast) var(--cx-ease);
+  border-bottom: 0.5px solid transparent;
+}
+
+.cx-header.is-stuck {
+  border-bottom-color: var(--cx-line);
+}
+
+/* ---------- 环境动效：跑马灯 ---------- */
+.cx-marquee {
+  overflow: hidden;
+  display: flex;
+  gap: var(--cx-s-5);
+  mask-image: linear-gradient(
+    90deg,
+    transparent,
+    #000 8%,
+    #000 92%,
+    transparent
+  );
+}
+
+.cx-marquee__track {
+  display: flex;
+  gap: var(--cx-s-5);
+  flex: 0 0 auto;
+  animation: cx-marquee var(--cx-marquee-dur, 28s) linear infinite;
+  animation-timing-function: var(--cx-ambient);
+}
+
+.cx-marquee:hover .cx-marquee__track,
+.cx-marquee.is-paused .cx-marquee__track {
+  animation-play-state: paused;
+}
+
+@keyframes cx-marquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+/* ---------- 加载：细环与骨架 ---------- */
+.cx-spinner {
+  width: 1em;
+  height: 1em;
+  border-radius: 50%;
+  border: 2px solid var(--cx-line-2);
+  border-top-color: var(--cx-accent);
+  animation: cx-spin 800ms linear infinite;
+}
+
+@keyframes cx-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.cx-skeleton {
+  position: relative;
+  overflow: hidden;
+  background: var(--cx-surface-3);
+  border-radius: var(--cx-r-md);
+}
+
+.cx-skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, var(--cx-glass), transparent);
+  transform: translate3d(-100%, 0, 0);
+  animation: cx-shimmer 1.6s var(--cx-ambient) infinite;
+}
+
+@keyframes cx-shimmer {
+  to {
+    transform: translate3d(100%, 0, 0);
+  }
+}
+
+/* ---------- 环形脉冲（感谢：单圈细环，无粒子） ---------- */
+.cx-pulse {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 24px;
+  height: 24px;
+  margin: -12px 0 0 -12px;
+  border-radius: 50%;
+  border: 1.5px solid var(--cx-accent);
+  opacity: 0.9;
+  pointer-events: none;
+  transform: scale(0.4);
+  animation: cx-pulse-out 600ms var(--cx-ease) forwards;
+}
+
+@keyframes cx-pulse-out {
+  to {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+
+/* ---------- 长条：筛选/进度（scaleX 保证只动 transform） ---------- */
+.cx-bar {
+  height: 4px;
+  border-radius: var(--cx-r-full);
+  background: var(--cx-surface-3);
+  overflow: hidden;
+}
+
+.cx-bar > i {
+  display: block;
+  height: 100%;
+  background: var(--cx-accent);
+  transform-origin: left;
+  transform: scaleX(var(--cx-bar-v, 0));
+  transition: transform var(--cx-d-base) var(--cx-ease);
+}
+
+/* ---------- 阅读进度（顶部 1.5px） ---------- */
+.cx-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1.5px;
+  z-index: calc(var(--cx-z-sticky) + 1);
+  pointer-events: none;
+}
+
+.cx-progress > i {
+  display: block;
+  height: 100%;
+  background: var(--cx-accent);
+  transform-origin: left;
+  transform: scaleX(var(--cx-progress-v, 0));
+}
+
+/* ---------- 粘性堆叠 ---------- */
+.cx-sticky-item {
+  position: sticky;
+  top: var(--cx-sticky-top, 88px);
+}
+
+/* ---------- 降级：reduced-motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .cx-reveal {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+
+  .cx-mask-line > span {
+    transform: none;
+    filter: none;
+    opacity: 1;
+  }
+
+  .cx-marquee__track {
+    animation: none;
+  }
+
+  .cx-skeleton::after {
+    animation: none;
+  }
+}

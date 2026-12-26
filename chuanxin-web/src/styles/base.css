@@ -1,0 +1,328 @@
+/* ============================================================
+   传薪 · 基础样式（重置 + 排版 + 通用结构类）
+   ============================================================ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  overflow-x: clip;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--cx-page);
+  color: var(--cx-ink);
+  font-family: var(--cx-font);
+  font-size: var(--cx-fs-body);
+  line-height: var(--cx-lh-body);
+  letter-spacing: var(--cx-ls-body);
+  font-weight: var(--cx-fw-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1,
+h2,
+h3,
+h4,
+p,
+figure,
+blockquote {
+  margin: 0;
+}
+
+h1,
+h2,
+h3 {
+  font-weight: var(--cx-fw-hero);
+  letter-spacing: var(--cx-ls-hero);
+  line-height: var(--cx-lh-tight);
+  text-wrap: balance;
+}
+
+/* 全站页面主标题用思源宋体承载书卷气；卡片标题 / 正文仍走无衬线系统栈 */
+h1 {
+  font-family: var(--cx-font-serif);
+  font-size: var(--cx-fs-hero);
+  letter-spacing: 0.01em;
+  font-weight: 700;
+}
+h2 {
+  font-size: var(--cx-fs-sec);
+}
+h3 {
+  font-size: var(--cx-fs-h3);
+  line-height: var(--cx-lh-snug);
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+}
+
+button {
+  -webkit-appearance: none;
+  appearance: none;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+img,
+svg,
+video {
+  display: block;
+  max-width: 100%;
+}
+
+ul,
+ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+table {
+  border-collapse: collapse;
+}
+
+/* ---------- 可访问性 ---------- */
+:focus-visible {
+  outline: 2px solid var(--cx-accent);
+  outline-offset: 3px;
+  border-radius: var(--cx-r-sm);
+}
+
+::selection {
+  background: var(--cx-accent-soft);
+  color: var(--cx-ink);
+}
+
+.cx-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- 布局结构 ---------- */
+.cx-container {
+  position: relative; /* 页边批注靠它绝对定位到左右死区 */
+  width: 100%;
+  max-width: 1024px;
+  margin-inline: auto;
+  padding-inline: var(--cx-s-5);
+}
+
+.cx-container--wide {
+  max-width: 1200px;
+}
+
+/* 列表页专用：正文 + 300px 侧栏，在 1440 屏上左右各留 80px，
+   比 1024 的居中窄栏多出一整列卡片的位置 */
+.cx-container--max {
+  max-width: 1280px;
+}
+
+.cx-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: var(--cx-s-7);
+  align-items: start;
+}
+
+.cx-aside {
+  position: sticky;
+  top: 88px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--cx-s-4);
+}
+
+@media (max-width: 1080px) {
+  .cx-split {
+    grid-template-columns: 1fr;
+  }
+  .cx-aside {
+    position: static;
+  }
+}
+
+.cx-narrow {
+  max-width: 720px;
+  margin-inline: auto;
+}
+
+.cx-stack {
+  display: flex;
+  flex-direction: column;
+}
+
+.cx-row {
+  display: flex;
+  align-items: center;
+  gap: var(--cx-s-3);
+}
+
+.cx-wrap {
+  flex-wrap: wrap;
+}
+
+.cx-between {
+  justify-content: space-between;
+}
+
+.cx-center {
+  align-items: center;
+  justify-content: center;
+}
+
+.cx-grid {
+  display: grid;
+  gap: var(--cx-s-5);
+}
+
+/* ---------- 排版辅助 ---------- */
+.cx-lead {
+  font-size: var(--cx-fs-lead);
+  color: var(--cx-ink-3);
+  line-height: var(--cx-lh-snug);
+  letter-spacing: var(--cx-ls-hero);
+  font-weight: var(--cx-fw-body);
+}
+
+.cx-eyebrow {
+  font-size: var(--cx-fs-micro);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--cx-ink-3);
+  font-weight: var(--cx-fw-strong);
+}
+
+.cx-muted {
+  color: var(--cx-ink-3);
+}
+
+.cx-body-2 {
+  color: var(--cx-ink-2);
+}
+
+.cx-mono {
+  font-family: var(--cx-font-mono);
+}
+
+.cx-nums {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+.cx-hr {
+  height: 0.5px;
+  background: var(--cx-line);
+  border: 0;
+  margin: 0;
+}
+
+/* ---------- 卡片与画框 ---------- */
+.cx-card {
+  background: var(--cx-surface);
+  border: 0.5px solid var(--cx-line);
+  border-radius: var(--cx-r-2xl);
+  position: relative;
+  isolation: isolate;
+}
+
+.cx-card--flat {
+  border-radius: var(--cx-r-lg);
+}
+
+.cx-card--dark {
+  background: var(--cx-surface);
+}
+
+/* 阴影/描边变化用伪元素预铺 + opacity（性能红线） */
+.cx-lift {
+  transition: transform var(--cx-d-fast) var(--cx-ease);
+}
+
+.cx-lift::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: var(--cx-e-2);
+  opacity: 0;
+  transition: opacity var(--cx-d-fast) var(--cx-ease);
+  pointer-events: none;
+  z-index: -1;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cx-lift:hover {
+    transform: translateY(-2px);
+  }
+  .cx-lift:hover::after {
+    opacity: 1;
+  }
+}
+
+.cx-frame {
+  overflow: hidden;
+  border-radius: var(--cx-r-lg);
+  background: var(--cx-surface-3);
+  position: relative;
+}
+
+.cx-frame > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform var(--cx-d-slow) var(--cx-ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cx-frame:hover > img {
+    transform: scale(1.02);
+  }
+}
+
+.cx-vis {
+  background: var(--cx-vis-1);
+}
+
+/* ---------- 滚动条 ---------- */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--cx-line-2);
+  border-radius: var(--cx-r-full);
+  border: 3px solid transparent;
+  background-clip: content-box;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
